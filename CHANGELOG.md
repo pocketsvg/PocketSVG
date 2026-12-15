@@ -3,6 +3,10 @@ All notable changes to this project will be documented in this file. Items under
 
 ## [Unreleased]
 
+### Fixes
+
+- Fix multi-GB memory spike when parsing long SVG paths by draining the autorelease pool in the path parser loop. [Andrei Liavonchyk](https://github.com/andrei-liavonchyk), [#241](https://github.com/pocketsvg/PocketSVG/pull/241).
+
 ## [3.2.3] - 2026-11-10
 ### Fixes
 - Apply inherited and overridden `fill-rule` values to Bezier paths as well as layers, preserving even-odd holes in direct drawing and copied/cached paths. [Ariel Elkin](https://github.com/arielelkin), [#217](https://github.com/pocketsvg/PocketSVG/issues/217), [#240](https://github.com/pocketsvg/PocketSVG/pull/240).
