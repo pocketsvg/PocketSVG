@@ -564,11 +564,15 @@ CF_RETURNS_RETAINED CGMutablePathRef pathDefinitionParser::parse()
 
     NSString *cmdBuf;
     while([scanner scanCharactersFromSet:commands intoString:&cmdBuf]) {
+        // Drain autoreleased NSScanner objects per command and per operand: without a pool a long `d`
+        // (tens of thousands of operands) holds gigabytes until parse() returns, and iOS kills the app.
+        @autoreleasepool {
         _operands.clear();
         if([cmdBuf length] > 1) {
             scanner.scanLocation -= [cmdBuf length]-1;
         } else {
             while (!scanner.isAtEnd) {
+                @autoreleasepool {
                 // Inspect separators manually so we can tell whether the dot is really adjacent
                 scanner.charactersToBeSkipped = nil;
                 while ([scanner scanCharactersFromSet:separators intoString:NULL]) { }
@@ -604,6 +608,7 @@ CF_RETURNS_RETAINED CGMutablePathRef pathDefinitionParser::parse()
                     break;
                 }
                 _operands.push_back(operand);
+                } // @autoreleasepool
             }
         }
 
@@ -649,6 +654,7 @@ CF_RETURNS_RETAINED CGMutablePathRef pathDefinitionParser::parse()
                 NSLog(@"*** Error: Cannot process command : '%c'", _cmd);
                 break;
         }
+        }// @autoreleasepool
     }
     if(scanner.scanLocation < [_definition length])
         NSLog(@"*** SVG parse error at index: %d: '%c'",
